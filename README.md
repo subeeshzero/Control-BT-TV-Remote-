@@ -1,118 +1,114 @@
-# ⚡ Swift Torrent
+# Control BT-Wi-Fi — Android TV Remote & Mouse
 
-![Platform](https://img.shields.io/badge/Platform-Android%208.0--16-3DDC84?style=flat-square&logo=android&logoColor=white)
-![Language](https://img.shields.io/badge/Language-Kotlin-7F52FF?style=flat-square&logo=kotlin&logoColor=white)
-![UI](https://img.shields.io/badge/UI-Jetpack%20Compose-4285F4?style=flat-square&logo=jetpackcompose&logoColor=white)
-![Engine](https://img.shields.io/badge/Engine-libtorrent4j%202.0-00C896?style=flat-square)
-![Version](https://img.shields.io/badge/Version-v1.4.0%20(v12)-blue?style=flat-square)
+[![Platform](https://img.shields.io/badge/Platform-Android-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://github.com/subeesh-ct/Control-BT-Remote-App/releases)
+[![Language](https://img.shields.io/badge/Language-Kotlin-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white)](https://kotlinlang.org/)
+[![Version](https://img.shields.io/badge/Version-1.0-2563EB?style=for-the-badge)](https://github.com/subeesh-ct/Control-BT-Remote-App/releases)
+[![Android](https://img.shields.io/badge/Android-7.0%2B%20%7C%20BT%20HID%209.0%2B-0EA5E9?style=for-the-badge)](https://github.com/subeesh-ct/Control-BT-Remote-App/releases)
 
-An ad-free, high-speed, pure P2P BitTorrent client for Android built with **Kotlin**, **Jetpack Compose**, and the native C++ **libtorrent** (`libtorrent4j`) engine. Designed for maximum download throughput, rock-solid background stability, large-file handling (25 GB+), and zero background leaks.
-
----
-
-## ✨ Key Features
-
-### 🚀 High-Speed P2P Engine
-- **Native C++ Core:** Powered by `libtorrent4j` (libtorrent 2.0) supporting **Magnet links** and `.torrent` files.
-- **Turbo Speed Mode:** Tuned for 5G, 4G+, Wi-Fi, and VPN networks with full TCP + uTP, DHT, LSD, UPnP/NAT-PMP, and protocol encryption.
-- **Large File Stability:** Optimized asynchronous disk I/O (`aio_threads = 4`) for Android FUSE storage to handle massive 25 GB+ files smoothly.
-- **Auto-Updating Tracker Pool:** Automatically fetches and injects active public trackers alongside custom tracker support.
-
-### 🛡️ Reliability & Persistent State
-- **Instant Resume & Atomic Checkpoints:** Periodically saves `.torrent` metadata and `.resume` piece bitfields atomically every 15 seconds so downloads survive restarts without losing progress.
-- **Smart Error-Resume Recovery:** Tapping Resume on an errored torrent automatically clears errors and rechecks existing pieces (`clear_error` + `force_recheck`) to continue seamlessly.
-- **Auto-Resume on Network Switch:** Detects offline states, displays *Waiting for network*, and automatically reopens sockets and re-announces when connectivity or VPN routes change.
-- **Zero Background Leak:** Keeps downloading at full speed when minimized or screen-locked, and performs a clean engine + notification + process shutdown when swiped away from Recents.
-
-### 🎨 Clean Interface & Controls
-- **Modern Dark UI:** Material 3 Jetpack Compose interface with search, filter chips (*All*, *Downloading*, *Completed*, *Paused*), and a clean startup loading indicator.
-- **Detailed Torrent Inspector:** Live piece availability map, real-time speed history graph, connected peers, active trackers, and per-file progress.
-- **Direct Public Downloads:** Saves directly to `/Download/SwiftTorrent` and triggers Android `MediaScanner` automatically upon completion.
-- **Chrome-Style Notifications:** Grouped live progress notifications with pause/resume controls and one-time completion alerts.
-- **Smart Battery & Seeding Policies:** Auto-stop seeding at 100%, ratio limits, mobile-data seeding block, and automatic pause at 15% battery.
-- **Built-in Debug & Crash Logger:** In-app copyable runtime logs with Android 11+ `ApplicationExitInfo` tracking for native crashes and ANRs.
+Turn your Android smartphone into a fast **Bluetooth Mouse, Keyboard, and Wi-Fi TV Remote** for Android TV, Google TV, Fire TV, and Smart TVs — with **no companion app required on your TV**.
 
 ---
 
-## 🛠️ Tech Stack
+## Overview
 
-| Component | Technology |
+**Control BT-Wi-Fi** combines two connection modes in a single lightweight, AMOLED-dark Android app:
+
+1. **Bluetooth Mode (Hardware HID):** Emulates a physical Bluetooth Mouse, Keyboard, and Remote. Works completely offline without Wi-Fi or USB Debugging.
+2. **Wi-Fi / Mobile Hotspot Mode (Direct ADB):** Connects over home Wi-Fi or directly via your phone's Mobile Hotspot (no router or internet needed) for instant remote navigation, TV App Management, and remote APK installation.
+
+---
+
+## Key Features
+
+| Category | Details |
 | :--- | :--- |
-| **Language** | Kotlin (JVM 17) |
-| **UI Framework** | Jetpack Compose + Material 3 |
-| **Torrent Engine** | `org.libtorrent4j:libtorrent4j:2.1.0-31` (ARM64, ARM, x86_64, x86) |
-| **Async & State** | Kotlin Coroutines, `StateFlow`, `SharedFlow` |
-| **Preferences** | AndroidX DataStore Preferences |
-| **Build System** | Gradle 8.9 (Kotlin DSL) + GitHub Actions CI |
-| **Compatibility** | `minSdk 26` (Android 8.0) • `compileSdk 35` • Tested on Android 16 (API 36) |
+| **Bluetooth Mouse & Touchpad** | Hardware-level pointer, tap-to-click, scrolling, adjustable cursor speed slider, and speed lock toggle. |
+| **Bluetooth Remote (D-Pad)** | One-tap switch between Touchpad and D-Pad, plus Power, Settings, YouTube, Back, Home, Apps, Volume, Mute, and Media controls. |
+| **Smart Keyboard Drawer** | Slide-in typing bar supporting **Live Typing** (instant keystrokes) and **Send Text** across both Bluetooth and Wi-Fi modes. |
+| **Wi-Fi & Hotspot Remote** | Automatic LAN/Hotspot TV discovery, manual IP connect, hold-to-repeat D-Pad, volume, media, power, and instant text input. |
+| **TV App Manager (Wi-Fi)** | Browse installed TV apps from your phone — Launch, inspect App Info, Clear Cache, Force Stop, or Uninstall remotely. |
+| **Remote APK Installer (Wi-Fi)** | Sideload `.apk` files from phone storage or install directly from a download URL onto your TV. |
+| **Background & Lock-Screen Stability** | Uses `connectedDevice` Foreground Services, Partial WakeLock while active, and battery keep-alive support to stay connected when the screen locks. |
+| **Persistent Notification** | Silent lock-screen notification with a one-tap **Disconnect** action (auto-reappears after 2 seconds if accidentally swiped away while connected). |
+| **AMOLED Dark UI & Debug Log** | Pure black (`#000000`) interface with haptic feedback, unified top status bar, and a built-in **Live Debug Log** (triple-tap the top status bar). |
 
 ---
 
-## 📂 Project Structure
+## Requirements
 
-```text
-Zero-App/
-├── .github/workflows/
-│   └── android-build.yml        # Automated GitHub Actions APK build workflow
-├── app/
-│   ├── build.gradle.kts         # App dependencies & libtorrent4j native bindings
-│   └── src/main/
-│       ├── AndroidManifest.xml  # Magnet/.torrent intent filters & foreground service
-│       └── java/com/swifttorrent/app/
-│           ├── MainActivity.kt              # Navigation, permissions & intent handling
-│           ├── SwiftTorrentApp.kt           # Application & CrashLogger bootstrap
-│           ├── data/                        # Models & DataStore settings repository
-│           ├── engine/                      # TorrentEngineManager, StorageHelper, CrashLogger, TrackerUpdater
-│           ├── service/                     # TorrentForegroundService & notification receivers
-│           └── ui/                          # Dashboard, Detail, Trackers, Settings screens & Theme
-├── gradle/wrapper/
-├── build.gradle.kts
-├── gradle.properties
-└── settings.gradle.kts
-```
+- **Phone:** Android 7.0+ (API 24) for Wi-Fi Mode; **Android 9.0+ (API 28)** for Bluetooth HID Mode.
+- **TV (Bluetooth Mode):** Any TV or device supporting standard Bluetooth mice/keyboards (Android TV, Google TV, Fire TV, Samsung, LG, or PC).
+- **TV (Wi-Fi Mode):** Android TV, Google TV, or Fire TV with **USB Debugging** enabled.
 
 ---
 
-## 🔐 Permissions Used
+## Installation
 
-| Permission | Purpose |
-| :--- | :--- |
-| **Internet & Network State** | P2P torrent transfers, DHT, tracker announcements, and auto-resume on network changes |
-| **Notifications (Android 13+)** | Live foreground download progress bar and one-time completion alerts |
-| **All Files Access (Android 11+)** | Direct native C++ saving to `/Download/SwiftTorrent` so files stay intact across updates |
-| **Ignore Battery Optimizations** | Prevents Android OEMs from throttling or killing active downloads when the screen locks |
-| **Foreground Service & Wake Lock** | Keeps active transfers stable while the app is minimized |
-
-*All permissions can be toggled anytime from **Settings → App Settings & Permissions**.*
+1. Download the latest APK from the [Releases](https://github.com/subeesh-ct/Control-BT-Remote-App/releases) page.
+2. Open the APK on your phone and allow **Install unknown apps** if prompted.
+3. On first launch, allow **Notifications** and **Unrestricted Battery / Background Running** so the connection stays active when your phone screen turns off.
 
 ---
 
-## 🏗️ Building from Source
+## How to Use
 
-### Option 1: GitHub Actions (Automated APK)
-1. Push or fork this repository.
-2. Open the **Actions** tab on GitHub.
-3. Select **Build Swift Torrent APK** and click **Run workflow**.
-4. Download the generated APK from the **Artifacts** section once the build finishes.
+### 1. Bluetooth Mode (Mouse + Remote + Keyboard)
 
-### Option 2: Android Studio / CLI
-```bash
-git clone [https://github.com/](https://github.com/)<your-username>/Zero-App.git
-cd Zero-App
-./gradlew assembleDebug
-```
-The output APK will be located at:
-```text
-app/build/outputs/apk/debug/app-debug.apk
-```
+1. Open **Control BT-Wi-Fi** and switch to the **Bluetooth** tab.
+2. Tap the **Bluetooth icon** in the top-right corner (if Bluetooth is off, tap **Turn ON Bluetooth** inside the app).
+3. Tap **Pair New TV** and allow device visibility.
+4. On your TV, go to **Settings → Bluetooth** *(or **Remotes & Accessories**)*.
+   - *If your phone is already listed from an older pairing, select it and tap **Forget** first.*
+5. Select **Add / Pair accessory**, choose your phone name, and accept **Pair** on both screens.
+6. *First-time setup:* If the TV pairs without connecting right away, select your phone name on the TV and tap **Connect** once. After that, tap **`↻`** in the app anytime to reconnect.
+
+### 2. Wi-Fi / Mobile Hotspot Mode (Remote + TV Apps + APK Install)
+
+**One-time TV setup:**
+1. On your TV, go to **Settings → System → About** *(or **Device Preferences → About**)*.
+2. Click **Android TV OS build** 7 times to enable Developer Options.
+3. Open **Settings → System → Developer Options** and turn ON **USB Debugging**.
+
+**Connect from phone:**
+1. Connect your phone and TV to the **same Wi-Fi network**, or connect your TV to your phone's **Mobile Hotspot**.
+2. Open the **Wi-Fi** tab in the app and tap the **Search icon**.
+3. Tap your discovered TV *(or enter its IP address manually)*.
+4. On your TV screen, check **"Always allow from this computer"** and press **OK**.
 
 ---
 
-## 🙏 Acknowledgments
-- [libtorrent](https://github.com/arvidn/libtorrent) — High-performance C++ BitTorrent implementation
-- [libtorrent4j](https://github.com/aldenml/libtorrent4j) — Java/Android SWIG bindings for libtorrent
+## Troubleshooting
+
+- **Bluetooth shows "Connected", but buttons or cursor don't respond on TV:**
+  - Tap **`↻`** next to the red **`✕`** button in the top bar and choose **Refresh Connection (1-Tap Fix)**.
+  - If still stuck: unpair the TV in **Phone Bluetooth Settings** and tap **Pair New TV**. If it persists, **Forget** your phone on the TV as well, then pair fresh.
+- **Wi-Fi mode cannot find or connect to the TV:**
+  - Confirm **USB Debugging** is enabled on the TV and both devices share the same Wi-Fi or Hotspot network.
+  - Re-scan using the **Search icon** if the TV's IP address changed.
+  - *Note: Some newer Android 14 Google TV models restrict standard TCP Port 5555 ADB; Bluetooth Mode works without ADB on those TVs.*
+- **Connection drops when the phone screen locks:**
+  - Set Battery Usage to **Unrestricted / Allow background activity** for Control BT-Wi-Fi in App Info, and keep Notifications enabled.
+- **Inspecting live Bluetooth events:**
+  - **Triple-tap the top status bar** inside the app to view and copy the Live Debug Log.
 
 ---
 
-## ⚠️ Disclaimer
-Swift Torrent is an open-source P2P BitTorrent client intended for downloading legal, open-source, and authorized content. Users are solely responsible for ensuring they comply with applicable copyright laws in their jurisdiction.
+## Tech Stack & Building from Source
+
+- **Language:** Kotlin (no bloated third-party SDKs)
+- **Bluetooth Stack:** Android `BluetoothHidDevice` API (`SUBCLASS1_COMBO` — composite Mouse, Keyboard, and Consumer Control HID descriptor)
+- **Wi-Fi Stack:** Lightweight custom ADB-over-TCP client (`AdbClient` + RSA `AdbCrypto`) with LAN/Hotspot subnet scanner (`HotspotTvScanner`)
+- **Build Configuration:** Gradle Kotlin DSL (`compileSdk = 34`, `targetSdk = 34`, `minSdk = 24`, JDK 17)
+- **CI/CD:** Automated APK builds via GitHub Actions (`.github/workflows`)
+
+**To build locally:**
+1. Extract `control-bt-project.zip` and open the `project/` folder in **Android Studio** (JDK 17).
+2. Sync Gradle and build a Debug or Release APK — or run the workflow directly from the **Actions** tab in this repository.
+
+---
+
+## Author
+
+Built by **[Subeesh (`subeesh-ct`)](https://github.com/subeesh-ct)**
+
+If this project helps you, consider giving it a ⭐ on GitHub!

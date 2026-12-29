@@ -1,0 +1,4 @@
+-keep class com.control.bt7.adb.** { *; }
+-keep class com.control.bt7.bt.** { *; }
+-keep class com.control.bt7.phone.AdbRemoteService { *; }
+-keep class com.control.bt7.phone.BluetoothMouseService { *; }
